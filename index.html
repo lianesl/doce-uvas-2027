@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#182b23"><title>十二颗愿望 · 除夕钟庭</title><link rel="stylesheet" href="./style.css"></head><body>
+<main><header><span>LAS DOCE UVAS</span><i>✧</i><span id="year"></span></header>
+<h1>十二颗愿望</h1><p class="lead">北京零点，一声钟响，一颗葡萄。</p>
+<div class="dial"><div class="marks" aria-hidden="true"></div><div class="rim"></div><span class="diamond">✧</span><div class="digit"></div><div class="caption"></div><div class="orn">── ✤ ──</div></div><div class="time"></div>
+<section><div class="panel"><p class="latin">UVAS DE LA SUERTE</p><h2>幸运葡萄</h2><p class="desc">每三秒一响<br>许下十二个心愿</p><span class="count"></span></div>
+<svg id="vine" viewBox="0 0 230 218" role="img" aria-label="随钟声变为金色的十二颗葡萄"><defs>
+<radialGradient id="purple" cx=".32" cy=".25" r=".82"><stop stop-color="#ccaba8"/><stop offset=".23" stop-color="#977683"/><stop offset=".62" stop-color="#604658"/><stop offset="1" stop-color="#302a39"/></radialGradient>
+<radialGradient id="honey" cx=".30" cy=".23" r=".82"><stop stop-color="#fff5be"/><stop offset=".30" stop-color="#e9c477"/><stop offset=".72" stop-color="#bd883c"/><stop offset="1" stop-color="#8e622a"/></radialGradient>
+<linearGradient id="leaf" x2=".8" y2="1"><stop stop-color="#96a16c"/><stop offset="1" stop-color="#435d42"/></linearGradient>
+<g id="l"><path d="M0 0 Q-14 -5 -23 -1 L-25 -7 -39 -3 -36 -13 -48 -17 -41 -22 -52 -37 -37 -34 -33 -42 -23 -33 -18 -39 -13 -26 -8 -30 Q0 -15 0 0Z" fill="url(#leaf)" stroke="#8a9264"/><path d="M0 0L-45 -33M-12 -10l-21 -2m13 -4l-3 -12m-5 7l-12 -2" fill="none" stroke="#d1c28b" stroke-width=".9"/></g></defs>
+<g fill="none" stroke-linecap="round"><path d="M84 14 Q118 54 123 89" stroke="#8a673e" stroke-width="5"/><path d="M86 14Q110 41 119 66" stroke="#ceaf77" stroke-width="1.3"/><path d="M112 50 Q84 52 74 67 M118 60Q142 20 174 41T197 31Q192 19 184 27T194 31" stroke="#937c49" stroke-width="2"/></g>
+<use href="#l" transform="translate(112 50) rotate(-45) scale(1.16)"/><use href="#l" transform="translate(128 52) rotate(100) scale(.84)"/><g id="berries"></g></svg></section>
+<div class="actions"><button id="sound">开启钟声</button><button id="demo">试听十二响</button></div><footer></footer></main><script src="./app.js"></script></body></html>
