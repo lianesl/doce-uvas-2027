@@ -4,16 +4,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d211a">
 <title>十二颗愿望 · 跨年钟声</title>
-<link rel="preload" as="image" href="./dial.jpg"><link rel="stylesheet" href="./style.css">
+<link rel="preload" as="image" href="./dial.jpg"><link rel="stylesheet" href="./style.css?v=local-gild">
 </head>
 <body><main>
 <header><span aria-hidden="true">✧</span><h1>十二颗愿望</h1><span aria-hidden="true">✧</span></header>
-<figure><svg viewBox="0 0 500 500" role="img" aria-labelledby="grape-title">
-<title id="grape-title">金色钟盘中的十二颗翡翠葡萄</title>
-<defs id="masks"><image id="carving" href="./dial.jpg" width="500" height="500"/>
-<filter id="gild" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".52 .93 .22 0 .15  .33 .73 .14 0 .075  .12 .24 .06 0 .024  0 0 0 1 0"/></filter></defs>
-<use href="#carving"/><g id="berries"></g></svg></figure>
+<figure aria-label="古金钟盘中的十二颗葡萄"><img id="carving" alt="钟盘中央的翡翠葡萄浮雕" src="./dial.jpg"><div id="berries" aria-hidden="true"></div></figure>
 <div class="readout"><div class="digit" role="timer" aria-label="跨年倒计时"></div><time class="time"></time></div>
 <div class="actions"><button id="sound" type="button">开启钟声</button><button id="demo" type="button">试听十二响</button></div>
 <p role="status" id="error"></p>
-</main><script src="./app.js"></script></body></html>
+</main><script src="./app.js?v=local-gild"></script></body></html>

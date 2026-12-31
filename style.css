@@ -5,3 +5,14 @@ header,.actions{display:flex;align-items:center;justify-content:center}header{ga
 figure{margin:0;line-height:0;border:1px solid #9b8046;box-shadow:0 3px 12px #07120bd9}figure svg{width:100%;height:auto}.gold{opacity:0;transition:opacity .9s ease}.gold.lit{opacity:1}.readout{text-align:center;margin:14px 0 15px}.digit{font:clamp(27px,7.6vw,38px)/1.2 Georgia,"Songti SC",serif;font-variant-numeric:tabular-nums;letter-spacing:.06em}.time{display:block;margin-top:5px;color:#c6c5ac;font:14px system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .actions{gap:12px}button{position:relative;flex:1;min-height:48px;padding:6px 16px;color:#f7e6ba;border:3px double #bda066;border-radius:12px 3px;background:linear-gradient(160deg,#3d5740,#173526 65%,#2b4230);box-shadow:inset 0 0 0 2px #13251a,inset 0 0 12px #e9d39e1c,0 3px 4px #07110bee;text-shadow:0 1px 2px #06140b;font:17px "Songti SC",STSong,serif;cursor:pointer}
 button:before,button:after{content:'❧';position:absolute;top:50%;transform:translateY(-50%) rotate(-34deg);left:3px;color:#d2ad67;font-size:14px}button:after{left:auto;right:3px;transform:translateY(-50%) rotate(146deg)}button:active{transform:translateY(1px)}button:focus-visible{outline:2px solid #ffe5a3;outline-offset:3px}button:disabled{opacity:.6}#error{font-size:14px;text-align:center}#error:empty{display:none}@media(prefers-reduced-motion:reduce){.gold{transition:none}}
+
+@font-face{font-family:刻宋;src:url("./fonts/song.ttf") format("truetype");font-weight:600;font-display:swap}
+@font-face{font-family:Cinzel;src:url("./fonts/cinzel.ttf") format("truetype");font-weight:600;font-display:swap}
+body{font-family:Cinzel,刻宋,"Songti SC",serif}
+main{width:min(calc(100% - 20px),448px);margin:10px auto;padding:clamp(37px,9vw,49px) clamp(18px,4.8vw,28px);border:0;background: url("./border.svg") center/100% 100% no-repeat,radial-gradient(ellipse at 50% 39%,#293e2a,#152d22 67%,#10251c);box-shadow:0 9px 40px #07150f99}
+main:before,main:after{display:none}
+header{margin:0 0 clamp(14px,4vw,24px)}h1{font-family:刻宋,"Songti SC",serif;font-weight:600;letter-spacing:.14em;color:#f0d7a0;text-shadow:0 1px #5c401d,0 2px 3px #020a05}
+figure{position:relative;border-radius:50%;overflow:hidden;border:none;box-shadow:0 0 0 1px #9d824c,0 0 0 4px #14291d,0 0 0 5px #8c7446,0 7px 13px #07150d;aspect-ratio:1}
+#carving{display:block;width:100%;height:100%}#berries{position:absolute;inset:0;pointer-events:none}.gold{position:absolute}
+.readout{margin:19px 0 15px}.digit,.time,button,#error{font-family:Cinzel,刻宋,"Songti SC",serif;font-weight:600;color:#e8cfa1;text-shadow:0 1px #745629,0 2px 2px #09100b}
+.time{font-size:clamp(12px,3.4vw,15px);color:#d1bd94;letter-spacing:.025em}.digit{line-height:1.35}.actions{margin:0 3px}button{font-size:17px}

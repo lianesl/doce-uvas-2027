@@ -1,12 +1,11 @@
 const $=s=>document.querySelector(s);
-const HOUR=3600000,DAY=24*HOUR;
+
 let offset=null,origin=null,preview=null,ctx,enabled=false,last='',syncing=false;
 const now=()=>origin===null?Date.now():origin+performance.now();
 function event(t){
- const year=new Date(t+8*HOUR).getUTCFullYear();
- const jan=y=>Date.UTC(y,0,1)-8*HOUR;
- const target=t-jan(year)<5*60000?jan(year):jan(year+1);
- return {target,year:new Date(target+8*HOUR).getUTCFullYear()};
+ const year=new Date(t).getFullYear();
+ const first=new Date(year,0,1).getTime();
+ return {target:t-first<300000?first:new Date(year+1,0,1).getTime()};
 }
 async function sync(){
  if(syncing)return;syncing=true;
@@ -42,35 +41,51 @@ async function unlock(){
 }
 $('#sound').onclick=async()=>{if(enabled){enabled=false;silence();$('#sound').textContent='开启钟声';}else await unlock();};
 $('#demo').onclick=async()=>{if(preview!==null){preview=null;silence();return;}await unlock();const t=now(),age=t-event(t).target;if(age<0||age>=sequence)preview=performance.now();};
-// The twelve masks follow the carved fruit in the 500-unit clock face.
-const berries=[
- [145,172,31,37,17],[211,174,30,37,13],[281,173,30,38,-12],[348,173,30,37,-12],
- [173,242,30,36,13],[245,244,31,37,8],[317,244,31,36,12],
- [191,308,29,36,17],[249,314,26,32,10],[308,313,28,35,-15],
- [217,378,27,34,0],[275,383,26,33,14]
-];
-const ns='http://www.w3.org/2000/svg';
-const grapes=berries.map(([x,y,rx,ry,angle],index)=>{
- const mask=document.createElementNS(ns,'clipPath'), shape=document.createElementNS(ns,'ellipse');
- mask.id='fruit-'+index;
- for(const [attr,value] of Object.entries({cx:x,cy:y,rx,ry,transform:'rotate('+angle+' '+x+' '+y+')'})) shape.setAttribute(attr,value);
- mask.append(shape);$('#masks').append(mask);
- const gold=document.createElementNS(ns,'use');
- gold.setAttribute('href','#carving');gold.setAttribute('clip-path','url(#'+mask.id+')');
- gold.setAttribute('filter','url(#gild)');gold.setAttribute('class','gold');$('#berries').append(gold);
- return gold;
-});
+const centers=[[145,172],[211,174],[281,173],[348,173],[173,242],[245,244],
+ [317,244],[191,308],[249,314],[308,313],[217,378],[275,383]];
+const grapes=centers.map(()=>document.createElement('canvas'));
+grapes.forEach(layer=>{layer.className='gold';$('#berries').append(layer);});
+function prepareGilding(){
+ const image=$('#carving'), scale=image.naturalWidth/500;
+ const source=document.createElement('canvas');source.width=image.naturalWidth;source.height=image.naturalHeight;
+ const context=source.getContext('2d',{willReadFrequently:true});context.drawImage(image,0,0);
+ centers.forEach(([cx,cy],index)=>{
+  const left=Math.floor((cx-42)*scale),top=Math.floor((cy-45)*scale);
+  const layer=grapes[index];layer.width=Math.ceil(84*scale);layer.height=Math.ceil(90*scale);
+  const pixels=context.getImageData(left,top,layer.width,layer.height);
+  for(let y=0;y<layer.height;y++)for(let x=0;x<layer.width;x++){
+   const i=4*(y*layer.width+x),p=pixels.data,r=p[i],g=p[i+1],b=p[i+2];
+   const px=(left+x)/scale,py=(top+y)/scale;
+   const distance=([a,h])=>(px-a)**2+((py-h)*.88)**2;
+   const d=distance(centers[index]);
+   // Only jade pixels change hue. Native texture, specular highlights and shadows are retained.
+   const green=g-r, strength=Math.min(1,Math.max(0,(green+1)/5));
+   if(!strength||centers.some((point,j)=>j!==index&&(distance(point)<d||(distance(point)===d&&j<index)))){
+    p[i+3]=0;continue;
+   }
+   const light=.25*r+.65*g+.10*b,chroma=Math.max(0,g-Math.min(r,b));
+   p[i]=light+chroma*.96;p[i+1]=light+chroma*.32;p[i+2]=Math.max(0,light-chroma*.65);p[i+3]=255*strength;
+  }
+  layer.getContext('2d').putImageData(pixels,0,0);
+  Object.assign(layer.style,{left:left/source.width*100+'%',top:top/source.height*100+'%',width:layer.width/source.width*100+'%',height:layer.height/source.height*100+'%'});
+ });
+}
+if($('#carving').complete&&$('#carving').naturalWidth)prepareGilding();else $('#carving').addEventListener('load',prepareGilding,{once:true});
 const pad=n=>String(n).padStart(2,'0');
+function zoneOffset(date){
+ const minutes=-date.getTimezoneOffset();
+ return 'UTC'+(minutes<0?'-':'+')+pad(Math.floor(Math.abs(minutes)/60))+':'+pad(Math.abs(minutes)%60);
+}
 function draw(){
- const t=now(),{year,target}=event(t),age=t-target,live=age>=0&&age<sequence;
+ const t=now(),{target}=event(t),age=t-target,live=age>=0&&age<sequence;
  if(live&&preview!==null){silence();preview=null;}
  if(preview!==null&&performance.now()-preview>=sequence)preview=null;
  const trial=preview!==null,elapsed=trial?performance.now()-preview:age;
  const n=Math.max(0,Math.min(12,1+Math.floor(elapsed/interval))),key=(trial?'p'+preview:target)+'/'+n;
  if(key!==last){if(n&&elapsed<sequence&&elapsed%interval<350&&!document.hidden)bell();last=key;grapes.forEach((g,i)=>g.classList.toggle('lit',i<n));}
- const sec=Math.ceil(-age/1000),clock=new Date(t+8*HOUR).toISOString().slice(11,19);
+ const sec=Math.ceil(-age/1000),local=new Date(t),clock=[local.getHours(),local.getMinutes(),local.getSeconds()].map(pad).join(':');
  $('.digit').textContent=trial||live?(trial?'试听 · ':'')+'第 '+n+' 响':age>=0?'新年快乐':[Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(pad).join(':');
- $('.time').textContent='北京时间 '+clock;
+ $('.time').textContent='当地时间 '+clock+' · '+zoneOffset(local);
  $('#demo').disabled=live;$('#demo').textContent=trial?'停止试听':'试听十二响';
  $('#error').textContent=audioFailed?'钟声未能加载，请刷新后重试':'';
  requestAnimationFrame(draw);
