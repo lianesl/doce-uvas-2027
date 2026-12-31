@@ -42,12 +42,24 @@ async function unlock(){
 }
 $('#sound').onclick=async()=>{if(enabled){enabled=false;silence();$('#sound').textContent='开启钟声';}else await unlock();};
 $('#demo').onclick=async()=>{if(preview!==null){preview=null;silence();return;}await unlock();const t=now(),age=t-event(t).target;if(age<0||age>=sequence)preview=performance.now();};
-const berries=[[90,73],[115,72],[140,79],[77,94],[128,101],[147,105],[90,123],[130,130],[110,98],[110,141],[118,161],[108,181]];
-const grapes=berries.map(([x,y],i)=>{
- const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('transform','translate('+x+' '+y+') rotate('+(i%3-1)*9+')');
- g.innerHTML='<ellipse class="berry" rx="16.3" ry="18.6"/><path d="M-11 -4Q-10 -12 -4 -13" fill="none" stroke="#fff1dd" stroke-opacity=".4" stroke-width="1.5" stroke-linecap="round"/><path d="M3 15q4 -1 7 -5" fill="none" stroke="#e7d9c9" stroke-opacity=".24"/>';$('#berries').append(g);return g;
+// The twelve masks follow the carved fruit in the 500-unit clock face.
+const berries=[
+ [145,172,31,37,17],[211,174,30,37,13],[281,173,30,38,-12],[348,173,30,37,-12],
+ [173,242,30,36,13],[245,244,31,37,8],[317,244,31,36,12],
+ [191,308,29,36,17],[249,314,26,32,10],[308,313,28,35,-15],
+ [217,378,27,34,0],[275,383,26,33,14]
+];
+const ns='http://www.w3.org/2000/svg';
+const grapes=berries.map(([x,y,rx,ry,angle],index)=>{
+ const mask=document.createElementNS(ns,'clipPath'), shape=document.createElementNS(ns,'ellipse');
+ mask.id='fruit-'+index;
+ for(const [attr,value] of Object.entries({cx:x,cy:y,rx,ry,transform:'rotate('+angle+' '+x+' '+y+')'})) shape.setAttribute(attr,value);
+ mask.append(shape);$('#masks').append(mask);
+ const gold=document.createElementNS(ns,'use');
+ gold.setAttribute('href','#carving');gold.setAttribute('clip-path','url(#'+mask.id+')');
+ gold.setAttribute('filter','url(#gild)');gold.setAttribute('class','gold');$('#berries').append(gold);
+ return gold;
 });
-['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'].forEach((roman,i)=>{const s=document.createElement('span'),a=i*Math.PI/6;s.textContent=roman;s.style.left=(50+42*Math.sin(a))+'%';s.style.top=(50-42*Math.cos(a))+'%';$('.marks').append(s);});
 const pad=n=>String(n).padStart(2,'0');
 function draw(){
  const t=now(),{year,target}=event(t),age=t-target,live=age>=0&&age<sequence;
@@ -57,12 +69,10 @@ function draw(){
  const n=Math.max(0,Math.min(12,1+Math.floor(elapsed/interval))),key=(trial?'p'+preview:target)+'/'+n;
  if(key!==last){if(n&&elapsed<sequence&&elapsed%interval<350&&!document.hidden)bell();last=key;grapes.forEach((g,i)=>g.classList.toggle('lit',i<n));}
  const sec=Math.ceil(-age/1000),clock=new Date(t+8*HOUR).toISOString().slice(11,19);
- $('.digit').textContent=trial||live?'第 '+n+' 响':age>=0?'新年快乐':[Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(pad).join(':');
- $('.caption').textContent=trial?'十二响试听':live?'新年快乐':age>=0?'愿你的心愿都成真':'距离北京零点';
- $('.count').textContent=pad(n)+' / 12';$('#year').textContent=(year-1)+' — '+year;
- $('.time').textContent='北京时间 '+clock+' · '+(offset===null?'设备时钟':'已网络校时');
+ $('.digit').textContent=trial||live?(trial?'试听 · ':'')+'第 '+n+' 响':age>=0?'新年快乐':[Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(pad).join(':');
+ $('.time').textContent='北京时间 '+clock;
  $('#demo').disabled=live;$('#demo').textContent=trial?'停止试听':'试听十二响';
- $('footer').textContent=audioFailed?'钟声未能加载，请刷新后重试':trial?'试听中 · 零点自动切换正式钟声':'零点前开启钟声，并保持页面亮屏';
+ $('#error').textContent=audioFailed?'钟声未能加载，请刷新后重试':'';
  requestAnimationFrame(draw);
 }
 sync();setInterval(sync,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});draw();
